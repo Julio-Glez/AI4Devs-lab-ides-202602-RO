@@ -1,4 +1,4 @@
-# Host port 5433 avoids conflict when another PostgreSQL already uses 5432 on your machine.
+# Host port (first number) must be free on your machine. Default 5434 if 5432/5433 are taken.
 services:
   db:
     image: postgres
@@ -8,4 +8,4 @@ services:
       POSTGRES_USER: LTIdbUser
       POSTGRES_DB: LTIdb
     ports:
-      - "5433:5432"
+      - "5434:5432"

@@ -27,7 +27,7 @@ Create environment files for both backend and frontend:
 ```env
 # Database Configuration
 DB_HOST=localhost
-DB_PORT=5433
+DB_PORT=5434
 DB_USER=LTIdbUser
 DB_PASSWORD=D1ymf8wyQEGthFR1E9xhCq
 DB_NAME=LTIdb
@@ -37,7 +37,7 @@ PORT=3010
 NODE_ENV=development
 
 # Prisma Database URL
-DATABASE_URL="postgresql://LTIdbUser:D1ymf8wyQEGthFR1E9xhCq@localhost:5433/LTIdb"
+DATABASE_URL="postgresql://LTIdbUser:D1ymf8wyQEGthFR1E9xhCq@localhost:5434/LTIdb"
 ```
 
 **Frontend Environment** (`frontend/.env`; copy from `frontend/env.sample`):
@@ -59,7 +59,7 @@ docker-compose ps
 
 The PostgreSQL database will be available at:
 - **Host**: `localhost`
-- **Port**: `5433` (mapped from container `5432`; see `docker-compose.yml`)
+- **Port**: `5434` (mapped from container `5432`; see `docker-compose.yml`)
 - **Database**: `LTIdb`
 - **Username**: `LTIdbUser`
 - **Password**: `D1ymf8wyQEGthFR1E9xhCq`

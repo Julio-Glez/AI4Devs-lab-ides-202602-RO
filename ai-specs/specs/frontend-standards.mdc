@@ -87,18 +87,26 @@ frontend/
 ├── public/                 # Static assets
 ├── src/
 │   ├── components/        # Reusable UI components
-│   ├── services/         # API service layer
-│   ├── pages/           # Page components (future organization)
-│   ├── assets/          # Images, fonts, static resources
-│   ├── App.js           # Main application component
-│   ├── index.tsx        # Application entry point
-│   └── index.css        # Global styles
-├── cypress/
-│   └── e2e/            # End-to-end test files
-├── package.json         # Dependencies and scripts
-├── tsconfig.json       # TypeScript configuration
-└── cypress.config.ts   # Cypress configuration
+│   ├── services/          # API service layer (axios)
+│   ├── pages/             # Route-level page components
+│   ├── types/             # Shared TypeScript types (API DTOs)
+│   ├── tests/             # Jest + React Testing Library tests
+│   ├── assets/            # Images, fonts, static resources (optional)
+│   ├── App.tsx            # Routes and app shell
+│   ├── index.tsx          # Entry (BrowserRouter, Bootstrap CSS)
+│   └── index.css          # Global styles
+├── env.sample             # Example REACT_APP_API_URL (copy to .env)
+├── package.json           # Dependencies and scripts
+├── jest.config.js         # Jest configuration
+└── tsconfig.json          # TypeScript configuration
 ```
+
+**Recruiter ATS routes (current implementation)**
+
+| Path | Component | Purpose |
+|------|-----------|---------|
+| `/` | `RecruiterDashboard` | Dashboard with primary “Add candidate” action |
+| `/candidates/new` | `AddCandidatePage` | Create candidate form (`AddCandidateForm`) |
 
 ## Coding Standards
 

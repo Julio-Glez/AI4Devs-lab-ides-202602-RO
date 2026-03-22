@@ -40,9 +40,9 @@ NODE_ENV=development
 DATABASE_URL="postgresql://LTIdbUser:D1ymf8wyQEGthFR1E9xhCq@localhost:5432/LTIdb"
 ```
 
-**Frontend Environment** (`frontend/.env`):
+**Frontend Environment** (`frontend/.env`; copy from `frontend/env.sample`):
 ```env
-REACT_APP_API_URL=http://localhost:3000
+REACT_APP_API_URL=http://localhost:3010
 ```
 
 ### 3. Database Setup (PostgreSQL with Docker)
@@ -86,7 +86,7 @@ npx prisma db seed
 npm run dev
 ```
 
-The backend API will be available at `http://localhost:3000`
+The backend API in this repository’s sample configuration listens on port **3010** (see `backend/src/index.ts`). Align `REACT_APP_API_URL` in the frontend with whichever port your backend uses.
 
 ### 5. Frontend Setup
 
@@ -96,28 +96,31 @@ cd frontend
 
 # Install dependencies
 npm install
+```
 
+Configure the API base URL for Create React App (must use the `REACT_APP_` prefix). Copy `frontend/env.sample` to `frontend/.env` and adjust if needed:
+
+```env
+REACT_APP_API_URL=http://localhost:3010
+```
+
+```bash
 # Start the development server
 npm start
 ```
 
-The frontend application will be available at `http://localhost:3001`
+The frontend application will be available at `http://localhost:3000` (default Create React App port).
 
-### 6. Cypress Testing Suite Setup
+**Implemented client routes**
 
-```bash
-# From the frontend directory
-cd frontend
+| Path | Page |
+|------|------|
+| `/` | Recruiter dashboard (entry point with “Add candidate”) |
+| `/candidates/new` | Add candidate form |
 
-# Install Cypress (if not already installed)
-npm install
+### 6. End-to-end testing (optional)
 
-# Open Cypress Test Runner (Interactive)
-npm run cypress:open
-
-# Or run tests headlessly
-npm run cypress:run
-```
+Cypress is described in `frontend-standards.mdc` for future E2E coverage. This repository currently runs **Jest** with **React Testing Library** for unit and component tests (see Frontend Testing below).
 
 ## 🧪 Testing
 
@@ -141,13 +144,7 @@ npm run test:coverage
 ```bash
 cd frontend
 
-# Run unit tests
-npm test
-
-# Run E2E tests with Cypress
-npm run cypress:run
-
-# Open Cypress Test Runner
-npm run cypress:open
+# Run Jest tests (React Testing Library)
+npm test -- --watchAll=false
 ```
 

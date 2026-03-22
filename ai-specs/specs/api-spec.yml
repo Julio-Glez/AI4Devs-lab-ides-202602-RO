@@ -20,8 +20,10 @@ info:
     name: ISC
     
 servers:
+  - url: http://localhost:3010
+    description: Local development (sample Express app in this repository)
   - url: http://localhost:3000
-    description: Development server
+    description: Alternative local port if configured via environment
   - url: https://api.lti.dev
     description: Production server
 

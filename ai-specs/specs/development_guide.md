@@ -38,6 +38,15 @@ NODE_ENV=development
 
 # Prisma Database URL
 DATABASE_URL="postgresql://LTIdbUser:D1ymf8wyQEGthFR1E9xhCq@localhost:5434/LTIdb"
+
+# CORS: browser origin allowed to call the API (default http://localhost:3000 if omitted)
+FRONTEND_URL=http://localhost:3000
+# Optional: comma-separated list instead of FRONTEND_URL (e.g. multiple dev URLs)
+# ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+
+# Rate limiting for POST /candidates and POST /upload (optional; defaults shown)
+# RATE_LIMIT_WINDOW_MS=900000
+# RATE_LIMIT_MAX=100
 ```
 
 **Frontend Environment** (`frontend/.env`; copy from `frontend/env.sample`):
@@ -83,9 +92,9 @@ npx prisma db push
 npm run dev
 ```
 
-The backend API listens on port **3010** by default (`PORT` in `.env` overrides it). It exposes `GET /`, `POST /upload` (multipart `file` for PDF/DOCX), and `POST /candidates` (JSON). CORS allows the Create React App dev server (e.g. `http://localhost:3000`). Align `REACT_APP_API_URL` in the frontend with the backend URL (including port).
+The backend API listens on port **3010** by default (`PORT` in `.env` overrides it). It exposes `GET /`, `POST /upload` (multipart `file` for PDF/DOCX), and `POST /candidates` (JSON). **CORS** allows only origins listed in `FRONTEND_URL` or `ALLOWED_ORIGINS` (default `http://localhost:3000`). Align `REACT_APP_API_URL` in the frontend with the backend URL (including port). **Security middleware** includes Helmet, JSON body size limit (512 KB), per-route rate limiting on `POST /upload` and `POST /candidates`, and CV **magic-byte** validation so declared MIME types match file content.
 
-Uploaded files are stored under `backend/uploads/` (created at runtime).
+Uploaded files are stored under `backend/uploads/` (created at runtime). In production, keep this directory off the public web root and serve downloads only through authenticated routes if required.
 
 ### 5. Frontend Setup
 

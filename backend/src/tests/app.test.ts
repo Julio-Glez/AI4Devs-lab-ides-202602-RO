@@ -21,6 +21,20 @@ describe('GET /', () => {
     expect(response.statusCode).toBe(200);
     expect(response.text).toBe('Hola LTI!');
   });
+
+  it('allows requests with allowed Origin header', async () => {
+    const response = await request(app)
+      .get('/')
+      .set('Origin', 'http://localhost:3000');
+    expect(response.statusCode).toBe(200);
+  });
+
+  it('responds when Origin is not in the allowlist', async () => {
+    const response = await request(app)
+      .get('/')
+      .set('Origin', 'http://disallowed.example');
+    expect(response.statusCode).toBe(200);
+  });
 });
 
 describe('POST /candidates', () => {
@@ -124,6 +138,17 @@ describe('POST /candidates', () => {
     expect(response.statusCode).toBe(201);
     expect(prisma.candidate.create).toHaveBeenCalled();
   });
+
+  it('returns 413 when JSON body exceeds limit', async () => {
+    const huge = 'x'.repeat(520 * 1024);
+    const response = await request(app).post('/candidates').send({
+      firstName: huge,
+      lastName: 'D',
+      email: 'big@example.com',
+    });
+    expect(response.statusCode).toBe(413);
+    expect(response.body.code).toBe('PAYLOAD_TOO_LARGE');
+  });
 });
 
 describe('POST /upload', () => {
@@ -156,5 +181,36 @@ describe('POST /upload', () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.body.code).toBe('INVALID_FILE_TYPE');
+  });
+
+  it('rejects PDF when file content does not match signature', async () => {
+    const tmp = path.join(os.tmpdir(), `lti-${Date.now()}.pdf`);
+    fs.writeFileSync(tmp, 'not-a-real-pdf');
+
+    const response = await request(app)
+      .post('/upload')
+      .attach('file', tmp, { contentType: 'application/pdf' });
+
+    fs.unlinkSync(tmp);
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.code).toBe('INVALID_FILE_SIGNATURE');
+  });
+
+  it('returns 500 when uploaded file cannot be read', async () => {
+    const tmp = path.join(os.tmpdir(), `lti-${Date.now()}.pdf`);
+    fs.writeFileSync(tmp, '%PDF-1.4');
+    const readSpy = jest.spyOn(fs, 'readFileSync').mockImplementation(() => {
+      throw new Error('read failed');
+    });
+    const response = await request(app).post('/upload').attach('file', tmp);
+    readSpy.mockRestore();
+    try {
+      fs.unlinkSync(tmp);
+    } catch {
+      /* ignore */
+    }
+    expect(response.statusCode).toBe(500);
+    expect(response.body.code).toBe('UPLOAD_READ_FAILED');
   });
 });

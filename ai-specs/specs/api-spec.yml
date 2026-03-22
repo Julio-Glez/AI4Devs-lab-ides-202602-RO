@@ -95,7 +95,8 @@ paths:
         Add a new candidate with personal information, optional nested education and work
         experience, and optional CV metadata (filePath and fileType from POST /upload).
         Server validates required fields, email format, nested date ranges, and safe CV paths
-        under uploads/ with allowed MIME types (PDF, DOCX).
+        under uploads/ with allowed MIME types (PDF, DOCX). Request body is limited to 512 KB.
+        Rate limiting may return HTTP 429 with code RATE_LIMIT_EXCEEDED.
       tags:
         - Candidates
       requestBody:
@@ -113,6 +114,18 @@ paths:
                 $ref: '#/components/schemas/CreateCandidateResponse'
         '400':
           description: Validation error or email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: JSON body exceeds maximum size
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests (rate limit)
           content:
             application/json:
               schema:
@@ -408,7 +421,9 @@ paths:
   /upload:
     post:
       summary: Upload file
-      description: Upload a file (PDF or DOCX) for resume or document storage
+      description: |
+        Upload a file (PDF or DOCX) for resume or document storage. Content must match the
+        declared type (magic-byte validation). Rate limiting may return HTTP 429 with code RATE_LIMIT_EXCEEDED.
       tags:
         - File Upload
       requestBody:
@@ -432,7 +447,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/FileUploadResponse'
         '400':
-          description: Invalid file type or file too large
+          description: Invalid file type, invalid signature, or file too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests (rate limit)
           content:
             application/json:
               schema:

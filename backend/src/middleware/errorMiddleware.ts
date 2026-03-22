@@ -42,7 +42,26 @@ export function errorMiddleware(
     return;
   }
 
-  const stack = err instanceof Error ? err.stack : String(err);
-  console.error(stack);
+  const status =
+    typeof err === 'object' &&
+    err !== null &&
+    'status' in err &&
+    typeof (err as { status: unknown }).status === 'number'
+      ? (err as { status: number }).status
+      : undefined;
+  if (status === 413) {
+    res.status(413).json({
+      message: 'Request body is too large.',
+      code: 'PAYLOAD_TOO_LARGE',
+    });
+    return;
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    console.error('Internal server error');
+  } else {
+    const stack = err instanceof Error ? err.stack : String(err);
+    console.error(stack);
+  }
   res.status(500).json({ message: 'Internal server error.' });
 }

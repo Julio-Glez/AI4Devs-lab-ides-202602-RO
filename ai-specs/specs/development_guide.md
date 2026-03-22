@@ -32,8 +32,8 @@ DB_USER=LTIdbUser
 DB_PASSWORD=D1ymf8wyQEGthFR1E9xhCq
 DB_NAME=LTIdb
 
-# Application Configuration
-PORT=3000
+# Application Configuration (default 3010 if PORT omitted; must match REACT_APP_API_URL)
+PORT=3010
 NODE_ENV=development
 
 # Prisma Database URL
@@ -76,17 +76,16 @@ npm install
 # Generate Prisma client
 npm run prisma:generate
 
-# Run database migrations
-npx prisma migrate deploy
-
-# (Optional) Seed the database with sample data
-npx prisma db seed
+# Apply the Prisma schema to the database (use when no migration history yet)
+npx prisma db push
 
 # Start the development server
 npm run dev
 ```
 
-The backend API in this repository’s sample configuration listens on port **3010** (see `backend/src/index.ts`). Align `REACT_APP_API_URL` in the frontend with whichever port your backend uses.
+The backend API listens on port **3010** by default (`PORT` in `.env` overrides it). It exposes `GET /`, `POST /upload` (multipart `file` for PDF/DOCX), and `POST /candidates` (JSON). CORS allows the Create React App dev server (e.g. `http://localhost:3000`). Align `REACT_APP_API_URL` in the frontend with the backend URL (including port).
+
+Uploaded files are stored under `backend/uploads/` (created at runtime).
 
 ### 5. Frontend Setup
 

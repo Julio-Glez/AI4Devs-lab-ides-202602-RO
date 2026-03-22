@@ -91,7 +91,11 @@ paths:
     
     post:
       summary: Create a new candidate
-      description: Add a new candidate to the system with their personal information, education, and work experience
+      description: |
+        Add a new candidate with personal information, optional nested education and work
+        experience, and optional CV metadata (filePath and fileType from POST /upload).
+        Server validates required fields, email format, nested date ranges, and safe CV paths
+        under uploads/ with allowed MIME types (PDF, DOCX).
       tags:
         - Candidates
       requestBody:
@@ -1080,6 +1084,11 @@ components:
         message:
           type: string
           description: Error message
+        code:
+          type: string
+          description: |
+            Machine-readable error code (e.g. VALIDATION_ERROR, DUPLICATE_EMAIL,
+            INVALID_FILE_TYPE, INVALID_CV_PATH, FILE_REQUIRED, FILE_TOO_LARGE).
         error:
           type: string
           description: Detailed error information

@@ -88,6 +88,23 @@ export async function createCandidate(
         'DUPLICATE_EMAIL'
       );
     }
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2021'
+    ) {
+      throw new AppHttpError(
+        503,
+        'The database schema is not applied. From the backend folder run: npx prisma db push',
+        'SCHEMA_NOT_APPLIED'
+      );
+    }
+    if (error instanceof Prisma.PrismaClientInitializationError) {
+      throw new AppHttpError(
+        503,
+        'Cannot connect to the database. Start PostgreSQL (e.g. docker-compose up -d from the project root) and check DATABASE_URL in backend/.env.',
+        'DB_CONNECTION_FAILED'
+      );
+    }
     throw error;
   }
 }

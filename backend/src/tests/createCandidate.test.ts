@@ -47,4 +47,41 @@ describe('createCandidate', () => {
       })
     ).rejects.toThrow('db down');
   });
+
+  it('maps P2021 to schema not applied', async () => {
+    (prisma.candidate.create as jest.Mock).mockRejectedValue(
+      new Prisma.PrismaClientKnownRequestError('Table', {
+        code: 'P2021',
+        clientVersion: '0',
+      })
+    );
+
+    await expect(
+      createCandidate({
+        firstName: 'A',
+        lastName: 'B',
+        email: 'a@b.co',
+      })
+    ).rejects.toMatchObject({
+      statusCode: 503,
+      code: 'SCHEMA_NOT_APPLIED',
+    });
+  });
+
+  it('maps PrismaClientInitializationError to connection message', async () => {
+    (prisma.candidate.create as jest.Mock).mockRejectedValue(
+      new Prisma.PrismaClientInitializationError('conn', '0')
+    );
+
+    await expect(
+      createCandidate({
+        firstName: 'A',
+        lastName: 'B',
+        email: 'a@b.co',
+      })
+    ).rejects.toMatchObject({
+      statusCode: 503,
+      code: 'DB_CONNECTION_FAILED',
+    });
+  });
 });

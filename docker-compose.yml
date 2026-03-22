@@ -1,5 +1,4 @@
-version: "3.1"
-
+# Host port 5433 avoids conflict when another PostgreSQL already uses 5432 on your machine.
 services:
   db:
     image: postgres
@@ -9,4 +8,4 @@ services:
       POSTGRES_USER: LTIdbUser
       POSTGRES_DB: LTIdb
     ports:
-      - 5432:5432
+      - "5433:5432"

@@ -82,12 +82,10 @@ This will start a PostgreSQL database in a Docker container. The -d flag runs th
 
 To access the PostgreSQL database, you can use any PostgreSQL client with the following connection details:
  - Host: localhost
- - Port: 5432
- - User: postgres
- - Password: password
- - Database: mydatabase
+ - Port: 5433 (host port mapped from the container; avoids clashing with another service on 5432)
+ - User, password, database: match `docker-compose.yml` and your `backend/.env` (`DATABASE_URL`)
 
-Please replace User, Password, and Database with the actual user, password, and database name specified in your .env file.
+If `docker-compose up` fails with “port is already allocated” on 5433, change the first number in `docker-compose.yml` under `ports` to another free port and use that port in `DATABASE_URL`.
 
 To stop the Docker container, run the following command:
 ```
@@ -178,12 +176,10 @@ Esto iniciará una base de datos PostgreSQL en un contenedor Docker. La bandera 
 
 Para acceder a la base de datos PostgreSQL, puedes usar cualquier cliente PostgreSQL con los siguientes detalles de conexión:
  - Host: localhost
- - Port: 5432
- - User: postgres
- - Password: password
- - Database: mydatabase
+ - Puerto: 5433 (puerto del host; el contenedor sigue usando 5432 por dentro)
+ - Usuario, contraseña y base: como en `docker-compose.yml` y en `backend/.env` (`DATABASE_URL`)
 
-Por favor, reemplaza User, Password y Database con el usuario, la contraseña y el nombre de la base de datos reales especificados en tu archivo .env.
+Si `docker-compose up` falla con “port is already allocated” en 5433, cambia el primer número en `ports` en `docker-compose.yml` a otro puerto libre y usa ese puerto en `DATABASE_URL`.
 
 Para detener el contenedor Docker, ejecuta el siguiente comando:
 ```
